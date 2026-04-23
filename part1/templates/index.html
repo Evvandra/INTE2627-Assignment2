@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTE2627 — Secure DLT Inventory System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg:       #0d1117;
+    --surface:  #161b22;
+    --surface2: #1f2937;
+    --border:   #30363d;
+    --primary:  #2563eb;
+    --accent:   #10b981;
+    --warn:     #f59e0b;
+    --danger:   #ef4444;
+    --text:     #e6edf3;
+    --muted:    #8b949e;
+    --mono:     'JetBrains Mono', monospace;
+    --sans:     'Space Grotesk', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 32px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+  .header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(37,99,235,0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(37,99,235,0.3);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    margin-bottom: 12px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 24px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  /*Card*/
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 14px; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  select, input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  select:focus, input:focus { border-color: var(--primary); }
+
+  /*Key preview*/
+  .key-preview {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    display: none;
+  }
+  .key-preview.show { display: block; }
+  .key-row { margin-bottom: 3px; }
+  .key-row span.k { color: #60a5fa; }
+  .key-row span.pub { color: var(--accent); }
+  .key-row span.priv { color: #f87171; }
+
+  /*Submit button*/
+  .btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: 8px;
+    border: none;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    margin-top: 6px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { opacity: .9; }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-reset { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); margin-top: 8px; }
+  .btn-reset:hover { color: var(--text); }
+
+  /*Right panel*/
+  .right-panel { display: flex; flex-direction: column; gap: 20px; }
+
+  /*Steps output*/
+  .steps-container { display: flex; flex-direction: column; gap: 12px; }
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    animation: fadeIn .3s ease forwards;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-title { font-size: 13px; font-weight: 600; }
+  .step-body { padding: 14px 16px; }
+
+  /*Data rows*/
+  .data-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 7px;
+    font-size: 12px;
+    align-items: flex-start;
+  }
+  .data-key {
+    color: var(--muted);
+    min-width: 130px;
+    flex-shrink: 0;
+    font-size: 11px;
+    padding-top: 1px;
+  }
+  .data-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    word-break: break-all;
+  }
+  .data-val.green  { color: var(--accent); }
+  .data-val.blue   { color: #60a5fa; }
+  .data-val.red    { color: var(--danger); }
+  .data-val.yellow { color: var(--warn); }
+
+  /*Verification nodes*/
+  .verify-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .verify-node:last-child { margin-bottom: 0; }
+  .verify-node-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .node-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .result-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 20px;
+  }
+  .result-badge.valid   { background: rgba(16,185,129,.15); color: var(--accent); border: 1px solid rgba(16,185,129,.3); }
+  .result-badge.invalid { background: rgba(239,68,68,.15);  color: var(--danger); border: 1px solid rgba(239,68,68,.3); }
+
+  /*Consensus votes*/
+  .votes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .vote-box {
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .vote-box.accept { background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.3); }
+  .vote-box.reject { background: rgba(239,68,68,.1);  border-color: rgba(239,68,68,.3); }
+  .vote-node { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .vote-result { font-size: 11px; font-weight: 600; }
+  .vote-box.accept .vote-result { color: var(--accent); }
+  .vote-box.reject .vote-result { color: var(--danger); }
+
+  .consensus-banner {
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .consensus-banner.reached { background: rgba(16,185,129,.1); color: var(--accent); border: 1px solid rgba(16,185,129,.3); }
+  .consensus-banner.failed  { background: rgba(239,68,68,.1);  color: var(--danger); border: 1px solid rgba(239,68,68,.3); }
+
+  /*Inventory tables*/
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .inv-node { }
+  .inv-node-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+  th {
+    background: var(--surface2);
+    color: var(--muted);
+    font-weight: 600;
+    padding: 5px 8px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+  td {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  tr.new-row td { background: rgba(16,185,129,.08); color: var(--accent); }
+
+  /*Empty state*/
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+    font-size: 13px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+  }
+  .empty-state .icon { font-size: 28px; margin-bottom: 10px; opacity: .4; }
+
+  /*Loading*/
+  .spinner {
+    display: none;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn.loading .spinner { display: inline-block; }
+  .btn.loading .btn-text { opacity: .7; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">INTE2627 — Assignment 2 Part 1</div>
+  <h1>Secure DLT-Based Inventory Management System</h1>
+  <p>Task 1: RSA Digital Signatures &nbsp;|&nbsp; Task 2: Consensus Protocol</p>
+</div>
+
+<div class="layout">
+
+  <!--LEFT: Form -->
+  <div>
+    <div class="card">
+      <div class="card-title">Submit New Inventory Record</div>
+
+      <div class="form-group">
+        <label>Proposing Node</label>
+        <select id="node_id" onchange="loadKeys()">
+          <option value="A">Inventory A</option>
+          <option value="B">Inventory B</option>
+          <option value="C">Inventory C</option>
+          <option value="D">Inventory D</option>
+        </select>
+        <div class="key-preview" id="key-preview">
+          <div class="key-row"><span class="k">p</span> = <span id="kp"></span></div>
+          <div class="key-row"><span class="k">q</span> = <span id="kq"></span></div>
+          <div class="key-row"><span class="k">e</span> = <span id="ke"></span></div>
+          <div class="key-row"><span class="k">n</span> = <span id="kn"></span></div>
+          <div class="key-row"><span class="k">φ(n)</span> = <span id="kphi"></span></div>
+          <div class="key-row"><span class="priv">d (private)</span> = <span id="kd"></span></div>
+          <div class="key-row"><span class="pub">Public key</span> = (e, n)</div>
+          <div class="key-row"><span class="priv">Private key</span> = (d, n)</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Item ID</label>
+        <input type="text" id="item_id" placeholder="e.g. 004" maxlength="10">
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="quantity" placeholder="e.g. 12" min="1">
+      </div>
+      <div class="form-group">
+        <label>Price</label>
+        <input type="number" id="price" placeholder="e.g. 18" min="1">
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" id="location" placeholder="e.g. A" maxlength="5">
+      </div>
+
+      <button class="btn btn-primary" id="submit-btn" onclick="submitRecord()">
+        <span class="spinner"></span>
+        <span class="btn-text">Sign &amp; Submit Record</span>
+      </button>
+      <button class="btn btn-reset" onclick="resetSystem()">Reset System</button>
+    </div>
+  </div>
+
+  <!--RIGHT: Steps + Inventory-->
+  <div class="right-panel">
+
+    <!-- Steps output -->
+    <div class="card">
+      <div class="card-title">Workflow Steps</div>
+      <div id="steps-output">
+        <div class="empty-state">
+          <div class="icon">⬡</div>
+          Select a node, fill in the record details, and click Submit to see the full workflow.
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory tables -->
+    <div class="card">
+      <div class="card-title">Current Inventory — All Nodes</div>
+      <div class="inv-grid" id="inv-grid">
+        {% for node_id, records in all_records.items() %}
+        <div class="inv-node">
+          <div class="inv-node-title">Inventory {{ node_id }}</div>
+          <table>
+            <tr><th>Item ID</th><th>Qty</th><th>Price</th><th>Loc</th></tr>
+            {% for r in records %}
+            <tr><td>{{ r.item_id }}</td><td>{{ r.quantity }}</td><td>{{ r.price }}</td><td>{{ r.location }}</td></tr>
+            {% endfor %}
+          </table>
+        </div>
+        {% endfor %} 
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Load key preview when node changes
+async function loadKeys() {
+  const nodeId = document.getElementById('node_id').value;
+  const res = await fetch(`/get_keys/${nodeId}`);
+  const d = await res.json();
+  const truncate = v => v.length > 30 ? v.slice(0,30)+'...' : v;
+  document.getElementById('kp').textContent   = truncate(d.p);
+  document.getElementById('kq').textContent   = truncate(d.q);
+  document.getElementById('ke').textContent   = truncate(d.e);
+  document.getElementById('kn').textContent   = truncate(d.n);
+  document.getElementById('kphi').textContent = truncate(d.phi_n);
+  document.getElementById('kd').textContent   = truncate(d.d);
+  document.getElementById('key-preview').classList.add('show');
+}
+
+// Submit record
+async function submitRecord() {
+  const btn = document.getElementById('submit-btn');
+  const itemId   = document.getElementById('item_id').value.trim();
+  const quantity = document.getElementById('quantity').value.trim();
+  const price    = document.getElementById('price').value.trim();
+  const location = document.getElementById('location').value.trim();
+
+  if (!itemId || !quantity || !price || !location) {
+    alert('Please fill in all fields.');
+    return;
+  }
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+  document.getElementById('steps-output').innerHTML = '';
+
+  const res = await fetch('/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      node_id:  document.getElementById('node_id').value,
+      item_id:  itemId,
+      quantity: parseInt(quantity),
+      price:    parseInt(price),
+      location: location,
+    })
+  });
+
+  const data = await res.json();
+  btn.classList.remove('loading');
+  btn.disabled = false;
+
+  if (!data.success) {
+    alert(data.error || 'Something went wrong.');
+    return;
+  }
+
+  renderSteps(data.steps);
+  renderInventory(data.all_records, itemId);
+}
+
+// Render all steps
+function renderSteps(steps) {
+  const container = document.getElementById('steps-output');
+  container.innerHTML = '<div class="steps-container"></div>';
+  const sc = container.querySelector('.steps-container');
+  steps.forEach((step, i) => {
+    const card = document.createElement('div');
+    card.className = 'step-card';
+    card.style.animationDelay = `${i * 80}ms`;
+    card.innerHTML = `
+      <div class="step-header">
+        <div class="step-num">${i+1}</div>
+        <div class="step-title">${step.title}</div>
+      </div>
+      <div class="step-body">${renderStepBody(step)}</div>
+    `;
+    sc.appendChild(card);
+  });
+}
+
+function row(label, value, cls='') {
+  return `<div class="data-row"><span class="data-key">${label}</span><span class="data-val ${cls}">${value}</span></div>`;
+}
+
+function renderStepBody(step) {
+  const d = step.data;
+  if (step.type === 'keys') {
+    return `
+      ${row('p', trunc(d.p))}
+      ${row('q', trunc(d.q))}
+      ${row('n = p × q', trunc(d.n))}
+      ${row('φ(n) = (p−1)(q−1)', trunc(d.phi_n))}
+      ${row('e (public exponent)', trunc(d.e), 'green')}
+      ${row('d = e⁻¹ mod φ(n)', trunc(d.d), 'red')}
+      ${row('Public key (e, n)', '(e, n) — shared with all nodes', 'green')}
+      ${row('Private key (d, n)', '(d, n) — kept secret', 'red')}
+    `;
+  }
+  if (step.type === 'hash') {
+    return `
+      ${row('Record', d.record)}
+      ${row('Canonical string', d.canonical, 'blue')}
+      ${row('MD5 hex digest', d.digest_hex, 'yellow')}
+      ${row('m = int(hex, 16)', trunc(d.m), 'blue')}
+    `;
+  }
+  if (step.type === 'sign') {
+    return `
+      ${row('Signer', `Inventory ${d.signer}`)}
+      ${row('Private key d', trunc(d.private_key), 'red')}
+      ${row('n (modulus)', trunc(d.n))}
+      ${row('Message m', trunc(d.m), 'blue')}
+      ${row('Formula', d.formula, 'yellow')}
+      ${row('Signature s', trunc(d.signature), 'green')}
+    `;
+  }
+  if (step.type === 'verify') {
+    return d.map(v => `
+      <div class="verify-node">
+        <div class="verify-node-header">
+          <span class="node-label">Inventory ${v.node_id} verifying using A's public key (e, n)</span>
+          <span class="result-badge ${v.sig_valid ? 'valid' : 'invalid'}">${v.sig_valid ? '✔ VALID' : '✘ INVALID'}</span>
+        </div>
+        ${row('Public key used', trunc(v.public_key), 'green')}
+        ${row('m_check (re-hashed)', trunc(v.m_check), 'blue')}
+        ${row('m\' = s^e mod n', trunc(v.m_recovered), 'yellow')}
+        ${row('m\' == m_check ?', v.sig_valid ? 'YES — signature authentic' : 'NO — signature invalid', v.sig_valid ? 'green' : 'red')}
+      </div>
+    `).join('');
+  }
+  if (step.type === 'consensus') {
+    const votes = Object.entries(d.votes).map(([nid, vote]) => `
+      <div class="vote-box ${vote ? 'accept' : 'reject'}">
+        <div class="vote-node">${nid}</div>
+        <div class="vote-result">${vote ? 'ACCEPT' : 'REJECT'}</div>
+      </div>
+    `).join('');
+    return `
+      <div class="votes-grid">${votes}</div>
+      ${row('Accept count', `${d.accept_count} / ${d.total}`)}
+      ${row('Threshold', `${d.threshold} / ${d.total} required`)}
+      <div class="consensus-banner ${d.consensus_reached ? 'reached' : 'failed'}">
+        ${d.consensus_reached ? `✔ CONSENSUS REACHED — ${d.accept_count}/${d.total} nodes accepted` : `✘ CONSENSUS FAILED — only ${d.accept_count}/${d.total} accepted`}
+      </div>
+    `;
+  }
+  if (step.type === 'store') {
+    if (!d.consensus_reached) {
+      return `<div class="consensus-banner failed">✘ Record NOT stored — consensus was not reached.</div>`;
+    }
+    return `
+      ${row('Record', JSON.stringify(d.record), 'blue')}
+      ${row('Stored on nodes', d.stored_on.map(n => `Inventory ${n}`).join(', '), 'green')}
+      <div class="consensus-banner reached">✔ Record successfully stored on all ${d.stored_on.length} nodes</div>
+    `;
+  }
+  return '';
+}
+
+function trunc(val, len=60) {
+  const s = String(val);
+  return s.length > len ? s.slice(0,len)+'…' : s;
+}
+
+// Render inventory tables
+function renderInventory(allRecords, newItemId) {
+  const grid = document.getElementById('inv-grid');
+  grid.innerHTML = Object.entries(allRecords).map(([nid, records]) => `
+    <div class="inv-node">
+      <div class="inv-node-title">Inventory ${nid}</div>
+      <table>
+        <tr><th>Item ID</th><th>Qty</th><th>Price</th><th>Loc</th></tr>
+        ${records.map(r => `
+          <tr class="${r.item_id === newItemId ? 'new-row' : ''}">
+            <td>${r.item_id}</td><td>${r.quantity}</td><td>${r.price}</td><td>${r.location}</td>
+          </tr>
+        `).join('')}
+      </table>
+    </div>
+  `).join('');
+}
+
+// Reset system
+async function resetSystem() {
+  if (!confirm('Reset all nodes to initial state?')) return;
+  const res = await fetch('/reset', { method: 'POST' });
+  const data = await res.json();
+  renderInventory(data.all_records, null);
+  document.getElementById('steps-output').innerHTML = `
+    <div class="empty-state">
+      <div class="icon">⬡</div>
+      System reset. Select a node and submit a new record.
+    </div>`;
+  document.getElementById('key-preview').classList.remove('show');
+}
+
+// Load keys on page load
+loadKeys();
+</script>
+</body>
+</html>

@@ -19,8 +19,12 @@ def mod_inverse(a: int, m: int) -> int:
 # RSA key derivation
 # Given p, q, e  →  returns full key dict
 def derive_rsa_keys(p: int, q: int, e: int) -> dict:
-    n = p * q #n = modulo - remainder after dividing
+    # Step 1: Compute the modulus
+    n = p * q 
+    # Step 2: Compute Euler's totient
     phi_n = (p - 1) * (q - 1) 
+    # Step 3: Compute the private key d
+    # d is the modular inverse of e modulo phi_n -> d * e = 1 mod phi_n
     d = mod_inverse(e, phi_n)
     return {"p": p, "q": q, "n": n, "phi_n": phi_n, "e": e, "d": d}
 
@@ -37,7 +41,7 @@ def hash_record(record: dict) -> int:
 # RSA Signing  (Task 1 — signing step)
 # s = m^d mod n
 def rsa_sign(m: int, d: int, n: int) -> int:
-    #Inventory A sign(d) the message and locks it using their private key(d)
+    #Inventory A sign the message and locks it using their private key(d)
     return pow(m, d, n) 
 
 
@@ -47,3 +51,5 @@ def rsa_verify(s: int, e: int, n: int, m_expected: int) -> bool:
    #verifying that other warehouse open the message with A's public key
     m_recovered = pow(s, e, n)
     return m_recovered == m_expected
+
+

@@ -31,26 +31,26 @@ INVENTORY_KEYS = {
 
 INITIAL_RECORDS = {
     "A": [
-        {"item_id": "001", "quantity": 32, "price": 41, "location": "D"},
-        {"item_id": "002", "quantity": 20, "price": 91, "location": "C"},
-        {"item_id": "003", "quantity": 22, "price": 14, "location": "B"},
+        {"item_id": "001", "quantity": 32, "price": 12, "location": "D"},
+        {"item_id": "002", "quantity": 20, "price": 14, "location": "C"},
+        {"item_id": "003", "quantity": 22, "price": 16, "location": "B"},
     ],
     "B": [
-        {"item_id": "001", "quantity": 32, "price": 41, "location": "D"},
-        {"item_id": "002", "quantity": 20, "price": 91, "location": "C"},
-        {"item_id": "003", "quantity": 22, "price": 14, "location": "B"},
+        {"item_id": "001", "quantity": 32, "price": 12, "location": "D"},
+        {"item_id": "002", "quantity": 20, "price": 14, "location": "C"},
+        {"item_id": "003", "quantity": 22, "price": 16, "location": "B"},
     ],
     "C": [
-        {"item_id": "001", "quantity": 32, "price": 41, "location": "D"},
-        {"item_id": "002", "quantity": 20, "price": 91, "location": "C"},
-        {"item_id": "003", "quantity": 22, "price": 14, "location": "B"},
+        {"item_id": "001", "quantity": 32, "price": 12, "location": "D"},
+        {"item_id": "002", "quantity": 20, "price": 14, "location": "C"},
+        {"item_id": "003", "quantity": 22, "price": 16, "location": "B"},
     ],
     "D": [
-        {"item_id": "001", "quantity": 32, "price": 41, "location": "D"},
-        {"item_id": "002", "quantity": 20, "price": 91, "location": "C"},
-        {"item_id": "003", "quantity": 22, "price": 14, "location": "B"},
+        {"item_id": "001", "quantity": 32, "price": 12, "location": "D"},
+        {"item_id": "002", "quantity": 20, "price": 14, "location": "C"},
+        {"item_id": "003", "quantity": 22, "price": 16, "location": "B"},
     ],
 }
 
-# New record that inventory A will add and proposed to another inventory
-NEW_RECORD = {"item_id": "004", "quantity": 12, "price": 9, "location": "A"}
+# New record that Inventory A will propose and broadcast
+NEW_RECORD = {"item_id": "004", "quantity": 12, "price": 18, "location": "A"}
